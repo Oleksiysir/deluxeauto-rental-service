@@ -1,0 +1,40 @@
+@model AvailableCar
+<div class="col">
+    <article class="card car-card h-100">
+        <a class="car-card__image" asp-controller="Car" asp-action="Details" asp-route-id="@Model.Car.CarId" tabindex="-1">
+            <img src="@Model.Car.ImageThumbnailUrl" alt="@Model.Car.DisplayName" loading="lazy">
+        </a>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="car-card__title">
+                    <a asp-controller="Car" asp-action="Details" asp-route-id="@Model.Car.CarId">@Model.Car.DisplayName</a>
+                </h2>
+                <span class="plate">@Model.Car.CarClass?.Name</span>
+            </div>
+            <ul class="specs">
+                <li>@Model.Car.Transmission.GetDisplayName()</li>
+                <li>@Model.Car.FuelType.GetDisplayName()</li>
+                <li>@Model.Car.Seats seats</li>
+                <li>@Model.Car.MinDriverAge+ years old</li>
+            </ul>
+            <div class="car-card__footer">
+                <p class="price">
+                    <span class="price__value">
+                        @Model.Quote.Total.ToMoney()
+                        @if (Model.Quote.DiscountPercent > 0)
+                        {
+                            <span class="discount-tag">−@Model.Quote.DiscountPercent%</span>
+                        }
+                    </span>
+                    <span class="price__unit">for @Model.Quote.Days.DaysLabel(), @Model.Quote.PricePerDay.ToMoney() per day</span>
+                </p>
+                <form asp-controller="BookingCart" asp-action="Add" method="post">
+                    <input type="hidden" name="carId" value="@Model.Car.CarId" />
+                    <input type="hidden" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+                    <button type="submit" class="btn btn-secondary">Add to cart</button>
+                </form>
+            </div>
+        </div>
+    </article>
+</div>

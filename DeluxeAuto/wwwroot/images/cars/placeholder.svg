@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img">
+  <ellipse cx="335" cy="316" rx="270" ry="14" fill="#000" opacity=".12"/>
+  <path d="M 92 268 L 90 228 Q 92 204 128 198 L 212 192 Q 240 150 268 140 Q 330 128 392 136 Q 420 140 462 188 L 548 200 Q 578 206 584 228 L 584 262 Q 584 270 574 270 L 520 270 A 50 50 0 0 0 420 270 L 220 270 A 50 50 0 0 0 120 270 Z" fill="#C9D0D6" stroke="#9AA5AE" stroke-width="3" stroke-dasharray="10 8"/>
+  <path d="M 224 190 Q 250 156 274 148 Q 330 138 388 144 Q 410 148 444 188 Z" fill="#E3E8EC"/>
+  <circle cx="170" cy="270" r="42" fill="#9AA5AE"/><circle cx="170" cy="270" r="22" fill="#C9D0D6"/>
+  <circle cx="470" cy="270" r="42" fill="#9AA5AE"/><circle cx="470" cy="270" r="22" fill="#C9D0D6"/>
+  <text x="335" y="110" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#7B8791">No photo yet</text>
+</svg>

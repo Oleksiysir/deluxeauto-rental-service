@@ -1,0 +1,36 @@
+@model BookingCartViewModel
+
+<aside class="summary">
+    <h2 class="summary__title">Your booking</h2>
+    <ul class="summary__lines">
+        @foreach (var line in Model.Lines)
+        {
+            <li>
+                <div class="summary__car">@line.Item.Car.DisplayName</div>
+                <div class="summary__dates">
+                    @line.Item.StartDate.ToDisplayDate() – @line.Item.EndDate.ToDisplayDate(), @line.Quote.Days.DaysLabel()
+                </div>
+                <div class="summary__price">
+                    @line.Quote.Total.ToMoney()
+                    @if (line.Quote.DiscountPercent > 0)
+                    {
+                        <span class="discount-tag">−@line.Quote.DiscountPercent%</span>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+    @{
+        int periods = Model.Lines.Select(l => (l.Item.StartDate, l.Item.EndDate)).Distinct().Count();
+    }
+    @if (periods > 1)
+    {
+        <p class="form-hint">Your cars have different dates, so this checkout creates @periods separate rentals.</p>
+    }
+    <div class="road-line road-line--thin"></div>
+    <dl class="summary__totals">
+        <div class="summary__total"><dt>Total</dt><dd>@Model.Total.ToMoney()</dd></div>
+        <div><dt>Deposit</dt><dd>@Model.DepositTotal.ToMoney()</dd></div>
+    </dl>
+    <p class="form-hint">Nothing is charged online. You pay the rental price and the deposit at pickup, and the deposit is refunded after you return the car undamaged. Each day of late return is charged at @((RentalRules.LateFeeMultiplier * 100).ToString("0"))% of the daily price.</p>
+</aside>

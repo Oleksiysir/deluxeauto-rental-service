@@ -1,0 +1,126 @@
+@model CarListViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<h1 class="page-title">@Model.Title</h1>
+<div class="road-line"></div>
+
+<form id="filters" class="catalog" method="get" asp-controller="Car" asp-action="List">
+    <aside class="catalog__sidebar" aria-label="Filters">
+        <fieldset class="filter-group">
+            <legend>Class</legend>
+            <label class="filter-option">
+                <input type="radio" name="carClass" value="" checked="@(Model.SelectedClass == null)" onchange="this.form.submit()" />
+                <span>All classes</span><span class="filter-option__count">@Model.TotalCount</span>
+            </label>
+            @foreach (var item in Model.Classes)
+            {
+                <label class="filter-option">
+                    <input type="radio" name="carClass" value="@item.Name" checked="@(Model.SelectedClass == item.Name)" onchange="this.form.submit()" />
+                    <span>@item.Name</span><span class="filter-option__count">@item.Count</span>
+                </label>
+            }
+        </fieldset>
+
+        <fieldset class="filter-group">
+            <legend>Transmission</legend>
+            <label class="filter-option">
+                <input type="radio" name="transmission" value="" checked="@(Model.Transmission == null)" onchange="this.form.submit()" />
+                <span>Any</span>
+            </label>
+            @foreach (var t in Enum.GetValues<Transmission>())
+            {
+                <label class="filter-option">
+                    <input type="radio" name="transmission" value="@t" checked="@(Model.Transmission == t)" onchange="this.form.submit()" />
+                    <span>@t.GetDisplayName()</span>
+                </label>
+            }
+        </fieldset>
+
+        <fieldset class="filter-group">
+            <legend>Fuel</legend>
+            <select name="fuel" class="form-select" aria-label="Fuel" onchange="this.form.submit()">
+                <option value="">Any</option>
+                @foreach (var f in Enum.GetValues<FuelType>())
+                {
+                    <option value="@f" selected="@(Model.Fuel == f)">@f.GetDisplayName()</option>
+                }
+            </select>
+        </fieldset>
+
+        <fieldset class="filter-group">
+            <legend>Seats</legend>
+            <label class="filter-option">
+                <input type="radio" name="minSeats" value="" checked="@(Model.MinSeats == null)" onchange="this.form.submit()" />
+                <span>Any</span>
+            </label>
+            @foreach (var seats in new[] { 5, 7, 9 })
+            {
+                <label class="filter-option">
+                    <input type="radio" name="minSeats" value="@seats" checked="@(Model.MinSeats == seats)" onchange="this.form.submit()" />
+                    <span>@seats or more</span>
+                </label>
+            }
+        </fieldset>
+
+        <noscript><button type="submit" class="btn btn-primary w-100 mb-2">Apply filters</button></noscript>
+        @if (Model.HasFilters)
+        {
+            <a class="btn btn-outline-primary w-100" asp-controller="Car" asp-action="List" asp-route-sort="@Model.Sort" asp-route-view="@Model.View">Reset filters</a>
+        }
+    </aside>
+
+    <section class="catalog__results" aria-label="Cars">
+        <div class="catalog__toolbar">
+            <p class="catalog__count">
+                <strong>@Model.Cars.Count()</strong> of @Model.TotalCount cars
+            </p>
+
+            <div class="catalog__controls">
+                <label class="visually-hidden" for="sort">Sort by</label>
+                <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">Sort: class</option>
+                    <option value="price" selected="@(Model.Sort == "price")">Price: low to high</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+                    <option value="year" selected="@(Model.Sort == "year")">Newest first</option>
+                </select>
+
+                <div class="view-toggle" role="radiogroup" aria-label="View">
+                    <label class="@(Model.View == "list" ? "active" : "")">
+                        <input type="radio" name="view" value="list" checked="@(Model.View == "list")" onchange="this.form.submit()" /> List
+                    </label>
+                    <label class="@(Model.View == "grid" ? "active" : "")">
+                        <input type="radio" name="view" value="grid" checked="@(Model.View == "grid")" onchange="this.form.submit()" /> Grid
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        @if (!Model.Cars.Any())
+        {
+            <div class="empty-state">
+                <p>No cars match these filters. Reset the filters or try another class.</p>
+                <a class="btn btn-outline-primary" asp-controller="Car" asp-action="List">Whole fleet</a>
+            </div>
+        }
+        else if (Model.View == "grid")
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var car in Model.Cars)
+                {
+                    <partial name="_CarCard" model="car" />
+                }
+            </div>
+        }
+        else
+        {
+            <div class="car-rows">
+                @foreach (var car in Model.Cars)
+                {
+                    <partial name="_CarRow" model="car" />
+                }
+            </div>
+        }
+    </section>
+</form>

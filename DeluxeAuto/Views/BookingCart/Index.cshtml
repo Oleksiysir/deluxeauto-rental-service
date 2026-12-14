@@ -1,0 +1,77 @@
+@model BookingCartViewModel
+@{
+    ViewData["Title"] = "Cart";
+}
+
+<h1 class="page-title">Booking cart</h1>
+<div class="road-line"></div>
+
+@if (Model.ItemCount == 0)
+{
+    <div class="empty-state">
+        <p>Your cart is empty. Choose a car and dates and it will show up here.</p>
+        <a class="btn btn-secondary" asp-controller="Car" asp-action="List">Choose a car</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @foreach (var line in Model.Lines)
+            {
+                <article class="card cart-line mb-3">
+                    <div class="row g-0 align-items-center">
+                        <div class="col-md-4">
+                            <img src="@line.Item.Car.ImageThumbnailUrl" class="img-fluid p-2" alt="@line.Item.Car.DisplayName">
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h2 class="car-card__title">
+                                        <a asp-controller="Car" asp-action="Details" asp-route-id="@line.Item.CarId">@line.Item.Car.DisplayName</a>
+                                    </h2>
+                                    <form asp-action="Remove" asp-route-id="@line.Item.BookingCartItemId" method="post">
+                                        <button type="submit" class="btn btn-sm btn-link text-danger">Remove</button>
+                                    </form>
+                                </div>
+                                <p class="cart-line__dates">
+                                    @line.Item.StartDate.ToDisplayDate() – @line.Item.EndDate.ToDisplayDate(),
+                                    @line.Quote.Days.DaysLabel()
+                                </p>
+                                <dl class="price-breakdown price-breakdown--compact">
+                                    <div>
+                                        <dt>@line.Quote.PricePerDay.ToMoney() × @line.Quote.Days.DaysLabel()</dt>
+                                        <dd>@line.Quote.Subtotal.ToMoney()</dd>
+                                    </div>
+                                    @if (line.Quote.DiscountPercent > 0)
+                                    {
+                                        <div class="price-breakdown__discount">
+                                            <dt>Discount @line.Quote.DiscountPercent%</dt>
+                                            <dd>−@line.Quote.DiscountAmount.ToMoney()</dd>
+                                        </div>
+                                    }
+                                    <div class="price-breakdown__total">
+                                        <dt>Subtotal</dt>
+                                        <dd>@line.Quote.Total.ToMoney()</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+        <div class="col-lg-4">
+            <aside class="summary">
+                <dl class="summary__totals">
+                    <div class="summary__total"><dt>Total</dt><dd>@Model.Total.ToMoney()</dd></div>
+                    <div><dt>Deposit</dt><dd>@Model.DepositTotal.ToMoney()</dd></div>
+                </dl>
+                <div class="d-grid mt-3">
+                    <a class="btn btn-secondary btn-lg" asp-controller="Rental" asp-action="Checkout">Proceed to checkout</a>
+                </div>
+                <p class="form-hint mt-3">A single rental can include up to @RentalRules.MaxCarsPerRental cars. You need to log in to check out.</p>
+            </aside>
+        </div>
+    </div>
+}

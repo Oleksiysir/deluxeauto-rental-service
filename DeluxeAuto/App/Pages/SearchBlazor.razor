@@ -1,0 +1,34 @@
+<h1 class="page-title">Search cars</h1>
+<div class="road-line"></div>
+
+<div class="search-box">
+    <label class="form-label" for="search-input">Make or model</label>
+
+    <input id="search-input" class="form-control form-control-lg" @bind="SearchText"
+           @bind:event="oninput" @bind:after="Search" placeholder="For example, Toyota or Octavia" autocomplete="off" />
+</div>
+
+@if (!FilteredCars.Any())
+{
+    <div class="empty-state">
+        @if (SearchText.Trim().Length < MinQueryLength)
+        {
+            <p>Type at least @MinQueryLength characters and the results will appear instantly.</p>
+        }
+        else
+        {
+            <p>Nothing found for “@SearchText”. Try another make or browse the whole fleet.</p>
+            <a class="btn btn-outline-primary" href="/car/list">Whole fleet</a>
+        }
+    </div>
+}
+else
+{
+    <p class="text-muted">Found: @FilteredCars.Count</p>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var car in FilteredCars)
+        {
+            <CarCard Car="@car"></CarCard>
+        }
+    </div>
+}

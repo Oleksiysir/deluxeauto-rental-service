@@ -1,0 +1,50 @@
+@model IReadOnlyList<CalendarMonth>
+@{
+    var dayNames = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
+}
+
+<div class="occupancy">
+    @foreach (var month in Model)
+    {
+        <table class="occupancy__month">
+            <caption>@month.Title</caption>
+            <thead>
+                <tr>
+                    @foreach (var name in dayNames)
+                    {
+                        <th scope="col">@name</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var week in month.Weeks)
+                {
+                    <tr>
+                        @foreach (var day in week)
+                        {
+                            if (day.InMonth)
+                            {
+                                var css = "occupancy__day"
+                                    + (day.IsBusy ? " occupancy__day--busy" : "")
+                                    + (day.IsPast ? " occupancy__day--past" : "")
+                                    + (day.IsToday ? " occupancy__day--today" : "");
+                                var label = day.Date.ToDisplayDate() + (day.IsBusy ? ", booked" : day.IsPast ? ", past" : ", free");
+                                <td class="@css" title="@label"><span class="visually-hidden">@label</span><span aria-hidden="true">@day.Date.Day</span></td>
+                            }
+                            else
+                            {
+                                <td class="occupancy__empty"></td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<ul class="occupancy__legend">
+    <li><span class="occupancy__swatch"></span> Free</li>
+    <li><span class="occupancy__swatch occupancy__swatch--busy"></span> Booked</li>
+    <li><span class="occupancy__swatch occupancy__swatch--past"></span> Past</li>
+</ul>

@@ -1,0 +1,18 @@
+@model Rental
+
+<ul class="rental-lines">
+    @foreach (var d in Model.RentalDetails ?? new List<RentalDetail>())
+    {
+        <li>
+            <a asp-controller="Car" asp-action="Details" asp-route-id="@d.CarId">@d.Car.DisplayName</a>
+            <span class="rental-lines__dates">@d.StartDate.ToDisplayDate() – @d.EndDate.ToDisplayDate(), @d.Days.DaysLabel()</span>
+            <span class="rental-lines__sum">
+                @d.Total.ToMoney()
+                @if (d.DiscountPercent > 0)
+                {
+                    <span class="discount-tag">−@d.DiscountPercent%</span>
+                }
+            </span>
+        </li>
+    }
+</ul>

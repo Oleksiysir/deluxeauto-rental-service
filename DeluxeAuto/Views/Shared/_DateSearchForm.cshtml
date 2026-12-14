@@ -1,0 +1,28 @@
+@model DateSearchForm
+@inject IDateTimeProvider Clock
+
+<form class="date-search" method="get" asp-controller="Availability" asp-action="Index">
+    <div>
+        <label class="form-label" for="ds-start">Pickup date</label>
+        <input id="ds-start" name="startDate" type="date" class="form-control" required
+               min="@Clock.Today.ToString("yyyy-MM-dd")" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label class="form-label" for="ds-end">Return date</label>
+        <input id="ds-end" name="endDate" type="date" class="form-control" required
+               min="@Clock.Today.AddDays(1).ToString("yyyy-MM-dd")" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label class="form-label" for="ds-class">Car class</label>
+        <select id="ds-class" name="carClass" class="form-select">
+            <option value="">Any class</option>
+            @foreach (var name in Model.ClassNames)
+            {
+                <option value="@name" selected="@(name == Model.CarClass)">@name</option>
+            }
+        </select>
+    </div>
+    <div class="date-search__action">
+        <button type="submit" class="btn btn-secondary btn-lg">Find free cars</button>
+    </div>
+</form>

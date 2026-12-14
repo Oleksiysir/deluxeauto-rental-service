@@ -1,0 +1,102 @@
+@model RentalListViewModel
+@{
+    ViewData["Title"] = "My rentals";
+}
+
+<h1 class="page-title">My rentals</h1>
+<div class="road-line"></div>
+
+@if (!Model.Rentals.Any())
+{
+    <div class="empty-state">
+        <p>You have no bookings yet.</p>
+        <a class="btn btn-secondary" asp-controller="Car" asp-action="List">Choose a car</a>
+    </div>
+}
+else
+{
+    foreach (var item in Model.Rentals)
+    {
+        var r = item.Rental;
+        <article class="card rental-card mb-3">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h2 class="rental-card__title">Rental #@r.RentalId <small>placed on @r.CreatedAt.ToDisplayDateTime()</small></h2>
+                    <span class="status @r.Status.GetCssClass()">@r.Status.GetDisplayName()</span>
+                </div>
+
+                @switch (r.Status)
+                {
+                    case RentalStatus.New:
+                        <p class="rental-note">Your booking is in the queue for the automatic check.</p>
+                        break;
+                    case RentalStatus.Processing:
+                        <p class="rental-note"><span class="spinner" aria-hidden="true"></span> We are checking your documents and the car availability.</p>
+                        break;
+                    case RentalStatus.Confirmed:
+                        <p class="rental-note rental-note--ok">
+                            Confirmed. On the pickup date press “Pick up the car”@(r.EarliestEndDate is DateTime lastDay
+                                ? $" (no later than {lastDay.AddDays(-1).ToDisplayDate()})" : "").
+                        </p>
+                        break;
+                    case RentalStatus.Active when item.Overdue is { } overdue:
+                        <p class="rental-note rental-note--bad">
+                            <strong>Overdue by @overdue.Days.DaysLabel().</strong>
+                            Late return fee so far: @overdue.AccruedLateFee.ToMoney(). Please return the car.
+                        </p>
+                        break;
+                    case RentalStatus.Rejected:
+                        <p class="rental-note rental-note--bad"><strong>Rejected.</strong> @r.RejectionReason</p>
+                        break;
+                    case RentalStatus.Cancelled when !string.IsNullOrEmpty(r.RejectionReason):
+                        <p class="rental-note rental-note--bad"><strong>Cancelled.</strong> @r.RejectionReason</p>
+                        break;
+                }
+
+                <partial name="_RentalLines" model="r" />
+
+                <dl class="rental-card__totals">
+                    <div><dt>Rental</dt><dd>@r.RentalTotal.ToMoney()</dd></div>
+                    <div><dt>Deposit</dt><dd>@r.DepositTotal.ToMoney()</dd></div>
+                    @if (r.ActualReturnDate.HasValue)
+                    {
+                        <div><dt>Returned on</dt><dd>@r.ActualReturnDate.Value.ToDisplayDate()</dd></div>
+                    }
+                    @if (r.LateFee > 0)
+                    {
+                        <div class="text-danger"><dt>Late return fee</dt><dd>@r.LateFee.ToMoney()</dd></div>
+                    }
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                    @if (item.CanPickUp)
+                    {
+                        <form asp-action="PickUp" asp-route-id="@r.RentalId" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm">Pick up the car</button>
+                        </form>
+                    }
+                    @if (item.CanReturn)
+                    {
+                        <form asp-action="Return" asp-route-id="@r.RentalId" method="post">
+                            <button type="submit" class="btn btn-secondary btn-sm">Return the car</button>
+                        </form>
+                    }
+                    @if (item.CanCancel)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@r.RentalId" method="post"
+                              onsubmit="return confirm('Cancel rental #@(r.RentalId)?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Cancel booking</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+}
+
+@if (Model.HasPending)
+{
+    <script>
+        setTimeout(function () { window.location.reload(); }, 3000);
+    </script>
+}

@@ -1,0 +1,128 @@
+@using DeluxeAuto.Controllers
+@model HomeViewModel
+@{
+    ViewData["Title"] = "Car rental";
+    int maxDiscount = Model.DiscountSteps.Max(s => s.Percent);
+}
+
+<section class="landing-hero">
+    <div class="landing-hero__text">
+        <p class="landing-hero__eyebrow">Car rental without phone calls</p>
+        <h1>Pick your dates. We show the cars that are free.</h1>
+        <p class="landing-hero__lead">See the final price, the deposit and the driver requirements before you book.</p>
+    </div>
+
+    <partial name="_DateSearchForm" model="Model.Search" />
+
+    <ul class="landing-hero__facts">
+        <li>Rent for @RentalRules.MinRentalDays.DaysLabel() to @RentalRules.MaxRentalDays.DaysLabel()</li>
+        <li>Up to @maxDiscount% off long rentals</li>
+        <li>Cancel online until the pickup day</li>
+    </ul>
+</section>
+
+<section class="section">
+    <div class="section__head">
+        <h2 class="section__title">Popular right now</h2>
+        <a asp-controller="Car" asp-action="List">Whole fleet →</a>
+    </div>
+    <div class="road-line"></div>
+
+    <ol class="ranking">
+        @foreach (var item in Model.Popular)
+        {
+            var car = item.Car;
+            <li class="ranking__item">
+                <a class="ranking__image" asp-controller="Car" asp-action="Details" asp-route-id="@car.CarId" tabindex="-1">
+                    <img src="@car.ImageThumbnailUrl" alt="" loading="lazy">
+                </a>
+                <div class="ranking__info">
+                    <h3 class="ranking__title">
+                        <a asp-controller="Car" asp-action="Details" asp-route-id="@car.CarId">@car.DisplayName</a>
+                        <span class="plate">@car.CarClass?.Name</span>
+                    </h3>
+                    <p class="ranking__meta">
+                        @car.Transmission.GetDisplayName(), @car.FuelType.GetDisplayName(), @car.Seats seats
+                        <span class="ranking__bookings">
+                            @(item.Bookings > 0
+                                ? $"{item.Bookings} {(item.Bookings == 1 ? "booking" : "bookings")} in the last {HomeController.PopularDays} days"
+                                : "Featured")
+                        </span>
+                    </p>
+                </div>
+                <p class="price ranking__price">
+                    <span class="price__value">@car.PricePerDay.ToMoney()</span>
+                    <span class="price__unit">per day</span>
+                </p>
+                <a class="btn btn-secondary" asp-controller="Car" asp-action="Details" asp-route-id="@car.CarId">Choose dates</a>
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="section">
+    <h2 class="section__title">The longer you rent, the less you pay</h2>
+    <div class="road-line"></div>
+
+    <ol class="scale" aria-label="Discount by rental length">
+        @for (int i = 0; i < Model.DiscountSteps.Count; i++)
+        {
+            var step = Model.DiscountSteps[i];
+            <li class="scale__step" style="--level:@i">
+                <span class="scale__percent">@(step.Percent == 0 ? "No discount" : $"−{step.Percent}%")</span>
+                <span class="scale__bar" aria-hidden="true"></span>
+                <span class="scale__days">
+                    @(step.ToDays is null
+                        ? $"{step.FromDays}+ days"
+                        : step.FromDays == step.ToDays ? step.FromDays.DaysLabel() : $"{step.FromDays}–{step.ToDays} days")
+                </span>
+            </li>
+        }
+    </ol>
+    <p class="form-hint">The discount applies to the whole rental, and the calculator on every car page shows the exact amount.</p>
+</section>
+
+<section class="section">
+    <h2 class="section__title">Choose a class</h2>
+    <div class="road-line"></div>
+
+    <div class="class-grid">
+        @foreach (var tile in Model.ClassTiles)
+        {
+            <a class="class-tile" asp-controller="Car" asp-action="List" asp-route-carClass="@tile.CarClass.Name">
+                <span class="class-tile__name">@tile.CarClass.Name</span>
+                <span class="class-tile__desc">@tile.CarClass.Description</span>
+                <span class="class-tile__foot">
+                    @if (tile.MinPrice is decimal min)
+                    {
+                        <span>from <strong>@min.ToMoney()</strong> per day</span>
+                        <span class="class-tile__count">@tile.CarsAvailable available</span>
+                    }
+                    else
+                    {
+                        <span class="class-tile__count">Currently unavailable</span>
+                    }
+                </span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="section steps">
+    <h2 class="section__title">How it works</h2>
+    <div class="road-line"></div>
+    <ol class="steps__list">
+        <li>
+            <h3>Pick your dates</h3>
+            <p>Only the cars that are free on those dates are shown, with the final price.</p>
+        </li>
+        <li>
+            <h3>Check the details</h3>
+            <p>The car page shows the deposit, driver requirements and an occupancy calendar.</p>
+        </li>
+        <li>
+            <h3>Book online</h3>
+            <p>We check your documents automatically and confirm the booking within seconds. On the pickup day press “Pick up the car” in My rentals.</p>
+        </li>
+    </ol>
+</section>

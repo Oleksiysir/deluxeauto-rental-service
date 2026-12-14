@@ -1,0 +1,37 @@
+@model Car
+
+<article class="car-row @(Model.IsAvailable ? "" : "car-row--off")">
+    <a class="car-row__image" asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId" tabindex="-1">
+        <img src="@Model.ImageThumbnailUrl" alt="@Model.DisplayName" loading="lazy">
+    </a>
+
+    <div class="car-row__main">
+        <h2 class="car-row__title">
+            <a asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId">@Model.DisplayName</a>
+            <span class="plate">@Model.CarClass?.Name</span>
+        </h2>
+        <p class="car-row__lead">@Model.ShortDescription</p>
+        <ul class="specs">
+            <li>@Model.Year</li>
+            <li>@Model.Transmission.GetDisplayName()</li>
+            <li>@Model.FuelType.GetDisplayName()</li>
+            <li>@Model.Seats seats</li>
+            <li>Driver @Model.MinDriverAge+, @Model.MinExperienceYears+ yrs experience</li>
+        </ul>
+    </div>
+
+    <div class="car-row__buy">
+        <p class="price">
+            <span class="price__value">@Model.PricePerDay.ToMoney()</span>
+            <span class="price__unit">per day · deposit @Model.Deposit.ToMoney()</span>
+        </p>
+        @if (Model.IsAvailable)
+        {
+            <a class="btn btn-secondary" asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId">Choose dates</a>
+        }
+        else
+        {
+            <span class="car-card__off-label">In maintenance</span>
+        }
+    </div>
+</article>

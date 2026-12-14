@@ -1,0 +1,56 @@
+@using DeluxeAuto
+@{
+    var titles = new Dictionary<NotificationType, string>
+    {
+        [NotificationType.Success] = "Done",
+        [NotificationType.Info] = "Note",
+        [NotificationType.Warning] = "Please check",
+        [NotificationType.Error] = "Something went wrong"
+    };
+
+    var notices = new List<(NotificationType Type, string[] Lines)>();
+    foreach (var type in Enum.GetValues<NotificationType>())
+    {
+        if (TempData[NotificationExtensions.KeyFor(type)] is string text && !string.IsNullOrWhiteSpace(text))
+        {
+            notices.Add((type, text.Split('\n', StringSplitOptions.RemoveEmptyEntries)));
+        }
+    }
+}
+
+@if (notices.Count > 0)
+{
+    <div class="notice-stack">
+        @foreach (var notice in notices)
+        {
+            var kind = notice.Type.ToString().ToLowerInvariant();
+            <div class="notice notice--@kind" role="@(notice.Type == NotificationType.Error ? "alert" : "status")"
+                 data-autohide="@(notice.Type is NotificationType.Success or NotificationType.Info ? "true" : "false")">
+                <div class="notice__body">
+                    <strong class="notice__title">@titles[notice.Type]</strong>
+                    @if (notice.Lines.Length == 1)
+                    {
+                        <p>@notice.Lines[0]</p>
+                    }
+                    else
+                    {
+                        <ul>
+                            @foreach (var line in notice.Lines)
+                            {
+                                <li>@line</li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <button type="button" class="notice__close" aria-label="Close notification">&times;</button>
+            </div>
+        }
+    </div>
+
+    <script>
+        document.querySelectorAll('.notice').forEach(function (el) {
+            el.querySelector('.notice__close').addEventListener('click', function () { el.remove(); });
+            if (el.dataset.autohide === 'true') { setTimeout(function () { el.remove(); }, 6000); }
+        });
+    </script>
+}

@@ -1,0 +1,20 @@
+<div class="col">
+    <article class="card car-card h-100 @(Car is { IsAvailable: false } ? "car-card--off" : "")">
+        <a class="car-card__image" href="/car/details/@Car?.CarId">
+            <img src="@Car?.ImageThumbnailUrl" alt="@Car?.DisplayName" loading="lazy">
+        </a>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="car-card__title"><a href="/car/details/@Car?.CarId">@Car?.DisplayName</a></h2>
+                <span class="plate">@Car?.CarClass?.Name</span>
+            </div>
+            <p class="car-card__lead">@Car?.ShortDescription</p>
+            <div class="car-card__footer">
+                <p class="price">
+                    <span class="price__value">@Car?.PricePerDay.ToMoney()</span>
+                    <span class="price__unit">per day</span>
+                </p>
+            </div>
+        </div>
+    </article>
+</div>

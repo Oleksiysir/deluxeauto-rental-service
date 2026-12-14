@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <partial name="_Header" />
+
+    <partial name="_Notifications" />
+
+    <main class="container-xl">
+        @RenderBody()
+    </main>
+
+    <partial name="_Footer" />
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

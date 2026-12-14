@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Booking placed";
+}
+
+<div class="complete">
+    @foreach (string id in ViewBag.RentalIds)
+    {
+        <p class="complete__number">Rental #@id</p>
+    }
+    @if (ViewBag.RentalIds.Length > 1)
+    {
+        <p>Cars with different dates were booked as separate rentals. Each one is confirmed, picked up, returned and cancelled on its own.</p>
+    }
+    <h1 class="page-title">@ViewBag.CheckoutCompleteMessage</h1>
+    <div class="road-line"></div>
+    <a class="btn btn-secondary" asp-action="MyRentals">Go to my rentals</a>
+</div>

@@ -1,0 +1,57 @@
+@model AvailabilityViewModel
+@{
+    ViewData["Title"] = "Find a car for your dates";
+}
+
+<h1 class="page-title">Find a car for your dates</h1>
+<div class="road-line"></div>
+
+<partial name="_DateSearchForm" model="Model.Form" />
+
+@if (!Model.Searched)
+{
+    <div class="empty-state">
+        <p>Choose when you need a car and we will show only the ones that are free, with the final price for your dates.</p>
+    </div>
+}
+else if (Model.Errors.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <strong>Please change the dates:</strong>
+        <ul class="mb-0">
+            @foreach (var error in Model.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+else
+{
+    <p class="results-summary">
+        <strong>@Model.Available.Count</strong>
+        @(Model.Available.Count == 1 ? "car is" : "cars are") free from @Model.StartDate.ToDisplayDate()
+        to @Model.EndDate.ToDisplayDate() (@Model.Days.DaysLabel())@(Model.CarClass != null ? $", class {Model.CarClass}" : "").
+        @if (Model.BookedCount > 0)
+        {
+            <span class="text-muted">@Model.BookedCount already booked for these dates.</span>
+        }
+    </p>
+
+    @if (Model.Available.Count == 0)
+    {
+        <div class="empty-state">
+            <p>Every car is taken for these dates. Try moving the pickup or return date by a day or two.</p>
+            <a class="btn btn-outline-primary" asp-controller="Car" asp-action="List">Browse the whole fleet</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model.Available)
+            {
+                <partial name="_AvailableCarCard" model="item" />
+            }
+        </div>
+    }
+}

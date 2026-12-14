@@ -1,0 +1,78 @@
+@if (car is null)
+{
+    <p>Car not found.</p>
+}
+else if (!car.IsAvailable)
+{
+    <div class="calc calc--off">
+        <h2 class="calc__title">Currently unavailable</h2>
+        <p>This car is in scheduled maintenance. Take a look at similar cars in the “@car.CarClass?.Name” class.</p>
+        <a class="btn btn-outline-primary" href="@SimilarCarsUrl">Similar cars</a>
+    </div>
+}
+else
+{
+    <div class="calc">
+        <h2 class="calc__title">Calculate the price</h2>
+
+        <div class="row g-2">
+            <div class="col-6">
+                <label class="form-label" for="calc-start">Pickup</label>
+                <input id="calc-start" type="date" class="form-control" min="@MinStartDate"
+                       @bind="StartDate" @bind:after="Recalculate" />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="calc-end">Return</label>
+                <input id="calc-end" type="date" class="form-control" min="@MinEndDate"
+                       @bind="EndDate" @bind:after="Recalculate" />
+            </div>
+        </div>
+
+        @if (errors.Count > 0)
+        {
+            <ul class="calc__errors" role="alert">
+                @foreach (var error in errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        }
+        else if (quote is not null)
+        {
+            <dl class="price-breakdown">
+                <div>
+                    <dt>@quote.PricePerDay.ToMoney() × @quote.Days.DaysLabel()</dt>
+                    <dd>@quote.Subtotal.ToMoney()</dd>
+                </div>
+                @if (quote.DiscountPercent > 0)
+                {
+                    <div class="price-breakdown__discount">
+                        <dt>Long-rental discount, @quote.DiscountPercent%</dt>
+                        <dd>−@quote.DiscountAmount.ToMoney()</dd>
+                    </div>
+                }
+                <div class="price-breakdown__total">
+                    <dt>Total</dt>
+                    <dd>@quote.Total.ToMoney()</dd>
+                </div>
+                <div class="price-breakdown__deposit">
+                    <dt>Deposit, refunded after return</dt>
+                    <dd>@quote.Deposit.ToMoney()</dd>
+                </div>
+            </dl>
+
+            @if (NextTier is { } tier)
+            {
+                <p class="calc__hint">Rent for @tier.FromDays.DaysLabel() or more to get a @tier.Percent% discount.</p>
+            }
+
+            <form method="post" action="/BookingCart/Add">
+                <input type="hidden" name="@AntiforgeryFieldName" value="@AntiforgeryToken" />
+                <input type="hidden" name="carId" value="@CarId" />
+                <input type="hidden" name="startDate" value="@StartDate.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="endDate" value="@EndDate.ToString("yyyy-MM-dd")" />
+                <button type="submit" class="btn btn-secondary btn-lg w-100">Add to cart</button>
+            </form>
+        }
+    </div>
+}

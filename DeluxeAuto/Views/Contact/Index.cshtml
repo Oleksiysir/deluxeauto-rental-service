@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Contact";
+}
+
+<h1 class="page-title">Contact and terms</h1>
+<div class="road-line"></div>
+
+<div class="row g-5">
+    <div class="col-lg-6">
+        <h2 class="section__title">Get in touch</h2>
+        <p>We will answer your questions about bookings, extending a rental and car pickup.</p>
+        <dl class="spec-table">
+            <div><dt>Phone</dt><dd>(000) 000-00-00</dd></div>
+            <div><dt>Pickup point</dt><dd>1 Roadway Street</dd></div>
+            <div><dt>Opening hours</dt><dd>daily, 8:00 AM – 9:00 PM</dd></div>
+        </dl>
+        <email address="info@@deluxeauto.local" content="Send us an email" class="btn btn-secondary mt-3"></email>
+    </div>
+    <div class="col-lg-6">
+        <h2 class="section__title">Key terms</h2>
+        <ul class="rules">
+            <li>Rental period: from @RentalRules.MinRentalDays.DaysLabel() to @RentalRules.MaxRentalDays.DaysLabel(). Bookings can be made up to @RentalRules.MaxDaysInAdvance days ahead.</li>
+            <li>@(string.Join(", ", RentalRules.DiscountTiers.OrderBy(t => t.FromDays).Select(t => $"{t.Percent}% off from {t.FromDays.DaysLabel()}"))).</li>
+            <li>Age and experience requirements are listed on each car page.</li>
+            <li>The deposit is returned after you bring the car back undamaged.</li>
+            <li>Each day of late return is charged at @((RentalRules.LateFeeMultiplier * 100).ToString("0"))% of the daily price.</li>
+            <li>Every booking is checked automatically (driver license and car availability) and is then confirmed or rejected with a reason.</li>
+            <li>You can cancel a booking online until the pickup day.</li>
+        </ul>
+    </div>
+</div>

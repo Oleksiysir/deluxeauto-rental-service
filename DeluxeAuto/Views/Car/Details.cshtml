@@ -1,0 +1,102 @@
+@using DeluxeAuto.App.Pages
+@using Microsoft.AspNetCore.Antiforgery
+@model CarDetailsViewModel
+@inject IAntiforgery Antiforgery
+@{
+    var car = Model.Car;
+    ViewData["Title"] = car.DisplayName;
+    var antiforgery = Antiforgery.GetAndStoreTokens(Context);
+}
+
+<nav aria-label="Breadcrumb" class="crumbs">
+    <a asp-controller="Car" asp-action="List">Fleet</a>
+    <span aria-hidden="true">/</span>
+    <a asp-controller="Car" asp-action="List" asp-route-carClass="@car.CarClass?.Name">@car.CarClass?.Name</a>
+</nav>
+
+<div class="d-flex flex-wrap align-items-center gap-3">
+    <h1 class="page-title mb-0">@car.DisplayName</h1>
+    <span class="plate plate--lg">@car.Year</span>
+</div>
+<div class="road-line"></div>
+
+<div class="car-layout">
+    <div class="car-layout__main">
+        <div class="car-stage">
+            <img alt="@car.DisplayName" src="@car.ImageUrl" />
+            <ul class="car-stage__chips">
+                <li>@car.CarClass?.Name</li>
+                <li>@car.Transmission.GetDisplayName()</li>
+                <li>@car.FuelType.GetDisplayName()</li>
+                <li>@car.Seats seats</li>
+            </ul>
+        </div>
+
+        <ul class="nav nav-tabs car-tabs" id="carTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="tab-description-btn" data-bs-toggle="tab" data-bs-target="#tab-description"
+                        type="button" role="tab" aria-controls="tab-description" aria-selected="true">Description</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-specs-btn" data-bs-toggle="tab" data-bs-target="#tab-specs"
+                        type="button" role="tab" aria-controls="tab-specs" aria-selected="false">Specifications</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="tab-requirements-btn" data-bs-toggle="tab" data-bs-target="#tab-requirements"
+                        type="button" role="tab" aria-controls="tab-requirements" aria-selected="false">Requirements</button>
+            </li>
+        </ul>
+
+        <div class="tab-content car-tab-content">
+            <div class="tab-pane fade show active" id="tab-description" role="tabpanel" aria-labelledby="tab-description-btn" tabindex="0">
+                <p class="lead">@car.ShortDescription</p>
+                <p>@car.LongDescription</p>
+            </div>
+
+            <div class="tab-pane fade" id="tab-specs" role="tabpanel" aria-labelledby="tab-specs-btn" tabindex="0">
+                <dl class="spec-table">
+                    <div><dt>Class</dt><dd>@car.CarClass?.Name</dd></div>
+                    <div><dt>Year</dt><dd>@car.Year</dd></div>
+                    <div><dt>Transmission</dt><dd>@car.Transmission.GetDisplayName()</dd></div>
+                    <div><dt>Fuel</dt><dd>@car.FuelType.GetDisplayName()</dd></div>
+                    <div><dt>Seats</dt><dd>@car.Seats</dd></div>
+                    <div><dt>Price per day</dt><dd>@car.PricePerDay.ToMoney()</dd></div>
+                </dl>
+            </div>
+
+            <div class="tab-pane fade" id="tab-requirements" role="tabpanel" aria-labelledby="tab-requirements-btn" tabindex="0">
+                <dl class="spec-table">
+                    <div><dt>Driver age</dt><dd>@car.MinDriverAge years or older</dd></div>
+                    <div><dt>Driving experience</dt><dd>@car.MinExperienceYears years or more</dd></div>
+                    <div><dt>Documents</dt><dd>A valid driver license; its number and issue date are entered at checkout</dd></div>
+                    <div><dt>Deposit</dt><dd>@car.Deposit.ToMoney(), paid at pickup and refunded after the car is returned undamaged</dd></div>
+                    <div><dt>Rental period</dt><dd>@RentalRules.MinRentalDays.DaysLabel() to @RentalRules.MaxRentalDays.DaysLabel()</dd></div>
+                    <div>
+                        <dt>Discounts</dt>
+                        <dd>@(string.Join(", ", RentalRules.DiscountTiers.OrderBy(t => t.FromDays).Select(t => $"{t.Percent}% from {t.FromDays.DaysLabel()}")))</dd>
+                    </div>
+                    <div><dt>Late return</dt><dd>@((RentalRules.LateFeeMultiplier * 100).ToString("0"))% of the daily price for each extra day</dd></div>
+                    <div><dt>Cancellation</dt><dd>Online, until the pickup day</dd></div>
+                </dl>
+                <p class="form-hint">Age and experience are counted on the pickup date, not on the booking date.</p>
+            </div>
+        </div>
+
+        <section class="car-availability" aria-labelledby="availability-title">
+            <h2 id="availability-title" class="section__title">Availability</h2>
+            <p class="form-hint">The return day of one customer can be the pickup day of the next one.</p>
+            <partial name="_OccupancyCalendar" model="Model.Calendar" />
+        </section>
+    </div>
+
+    <aside class="car-layout__side">
+        <div class="calc-wrap">
+            <component type="typeof(BookingCalculator)" render-mode="Server" param-CarId="@car.CarId"
+                       param-AntiforgeryFieldName="@antiforgery.FormFieldName" param-AntiforgeryToken="@antiforgery.RequestToken" />
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <script src="_framework/blazor.server.js"></script>
+}

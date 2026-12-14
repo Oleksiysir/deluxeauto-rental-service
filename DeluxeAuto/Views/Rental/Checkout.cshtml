@@ -1,0 +1,24 @@
+@model RentalCheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="page-title">Driver details</h1>
+<div class="road-line"></div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Checkout" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <partial name="_DriverForm" for="Rental" />
+            <button type="submit" class="btn btn-secondary btn-lg mt-3">Place booking</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <partial name="_CheckoutSummary" model="Model.Cart" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScripts" />
+}

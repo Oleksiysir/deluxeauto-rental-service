@@ -1,0 +1,19 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="error-page">
+    <p class="error-page__code" aria-hidden="true">@Model.Code</p>
+    <h1 class="page-title">@Model.Title</h1>
+    <div class="road-line"></div>
+    <p class="error-page__text">@Model.Message</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-secondary btn-lg" asp-controller="Home" asp-action="Index">Back to the home page</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="Car" asp-action="List">Browse the fleet</a>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.RequestId))
+    {
+        <p class="error-page__id">Request ID: <code>@Model.RequestId</code></p>
+    }
+</section>

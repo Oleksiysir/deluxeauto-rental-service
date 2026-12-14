@@ -1,0 +1,60 @@
+@model Rental
+
+<fieldset class="form-section">
+    <legend>Driver</legend>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="BirthDate" class="form-label"></label>
+            <input asp-for="BirthDate" class="form-control" autocomplete="bday" />
+            <span asp-validation-for="BirthDate" class="text-danger"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="form-section">
+    <legend>Driver license</legend>
+    <p class="form-hint">We use these details to check age and experience; every car has its own requirements.</p>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="DriverLicenseNumber" class="form-label"></label>
+            <input asp-for="DriverLicenseNumber" class="form-control" />
+            <span asp-validation-for="DriverLicenseNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="LicenseIssueDate" class="form-label"></label>
+            <input asp-for="LicenseIssueDate" class="form-control" />
+            <span asp-validation-for="LicenseIssueDate" class="text-danger"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="form-section">
+    <legend>Contact details</legend>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" autocomplete="email" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Comment" class="form-label"></label>
+            <textarea asp-for="Comment" class="form-control" rows="2" placeholder="For example, I need a child seat"></textarea>
+            <span asp-validation-for="Comment" class="text-danger"></span>
+        </div>
+    </div>
+</fieldset>

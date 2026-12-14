@@ -1,0 +1,36 @@
+@model Car
+<div class="col">
+    <article class="card car-card h-100 @(Model.IsAvailable ? "" : "car-card--off")">
+        <a class="car-card__image" asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId" tabindex="-1">
+            <img src="@Model.ImageThumbnailUrl" alt="@Model.DisplayName" loading="lazy">
+        </a>
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+                <h2 class="car-card__title">
+                    <a asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId">@Model.DisplayName</a>
+                </h2>
+                <span class="plate">@Model.CarClass?.Name</span>
+            </div>
+            <ul class="specs">
+                <li>@Model.Year</li>
+                <li>@Model.Transmission.GetDisplayName()</li>
+                <li>@Model.FuelType.GetDisplayName()</li>
+                <li>@Model.Seats seats</li>
+            </ul>
+            <div class="car-card__footer">
+                <p class="price">
+                    <span class="price__value">@Model.PricePerDay.ToMoney()</span>
+                    <span class="price__unit">per day</span>
+                </p>
+                @if (Model.IsAvailable)
+                {
+                    <a class="btn btn-secondary" asp-controller="Car" asp-action="Details" asp-route-id="@Model.CarId">Choose dates</a>
+                }
+                else
+                {
+                    <span class="car-card__off-label">In maintenance</span>
+                }
+            </div>
+        </div>
+    </article>
+</div>
